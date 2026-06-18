@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Biatic · RevOps que alinea ventas, marketing y operaciones</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Hanken+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#EEF1EF;
+    --paper-2:#E3E8E5;
+    --card:#F7F9F8;
+    --ink:#0A1330;
+    --ink-2:#101A45;
+    --ink-soft:#414A66;
+    --ink-faint:#7C84A0;
+    --line:rgba(11,30,27,.12);
+    --line-2:rgba(11,30,27,.07);
+    --signal:#0033ff;       /* azul corporativo · sistema / flujo */
+    --signal-dim:#0029cc;
+    --signal-bright:#5e7bff; /* azul aclarado para fondos oscuros */
+    --growth:#E96B3C;       /* revenue / crecimiento */
+    --growth-soft:#F0916B;
+    --on-dark:#D6DDF0;
+    --on-dark-soft:#8A93B8;
+    --radius:18px;
+    --radius-s:11px;
+    --maxw:1180px;
+    --ease:cubic-bezier(.22,.61,.36,1);
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;
+    background:var(--paper);
+    color:var(--ink);
+    font-family:"Hanken Grotesk",system-ui,sans-serif;
+    font-size:17px;
+    line-height:1.6;
+    -webkit-font-smoothing:antialiased;
+    overflow-x:hidden;
+  }
+  h1,h2,h3{font-family:"Bricolage Grotesque",sans-serif;font-weight:700;line-height:1.04;letter-spacing:-.02em;margin:0}
+  p{margin:0}
+  a{color:inherit;text-decoration:none}
+  .mono{font-family:"JetBrains Mono",monospace;font-weight:500;letter-spacing:.02em}
+  .wrap{max-width:var(--maxw);margin:0 auto;padding:0 28px}
+  .eyebrow{
+    font-family:"JetBrains Mono",monospace;font-size:12px;font-weight:600;
+    letter-spacing:.22em;text-transform:uppercase;color:var(--signal-dim);
+    display:inline-flex;align-items:center;gap:9px;
+  }
+  .eyebrow::before{content:"";width:22px;height:1px;background:var(--signal-dim);display:inline-block}
+  .eyebrow.on-dark{color:var(--signal-bright)}
+  .eyebrow.on-dark::before{background:var(--signal-bright)}
+
+  /* ---------- buttons ---------- */
+  .btn{
+    display:inline-flex;align-items:center;gap:9px;
+    font-weight:600;font-size:15.5px;border-radius:999px;
+    padding:14px 24px;border:1px solid transparent;cursor:pointer;
+    transition:transform .25s var(--ease),background .25s,box-shadow .25s,border-color .25s;
+    white-space:nowrap;
+  }
+  .btn .arw{transition:transform .3s var(--ease)}
+  .btn:hover .arw{transform:translateX(4px)}
+  .btn-primary{background:var(--signal);color:#ffffff;box-shadow:0 1px 0 rgba(255,255,255,.4) inset,0 10px 24px -10px rgba(0,51,255,.7)}
+  .btn-primary:hover{transform:translateY(-2px);box-shadow:0 1px 0 rgba(255,255,255,.4) inset,0 16px 30px -12px rgba(0,51,255,.85)}
+  .btn-ghost{background:transparent;border-color:var(--line);color:var(--ink)}
+  .btn-ghost:hover{border-color:var(--ink);transform:translateY(-2px)}
+  .btn-ghost.on-dark{color:var(--on-dark);border-color:rgba(214,221,240,.25)}
+  .btn-ghost.on-dark:hover{border-color:var(--on-dark)}
+
+  /* ---------- header ---------- */
+  header{position:fixed;top:0;left:0;right:0;z-index:50;transition:background .35s,border-color .35s,backdrop-filter .35s}
+  header.solid{background:rgba(238,241,239,.82);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+  .nav{display:flex;align-items:center;justify-content:space-between;height:74px}
+  .logo{display:flex;align-items:center;gap:11px;font-family:"Bricolage Grotesque";font-weight:700;font-size:21px;letter-spacing:-.03em;color:var(--on-dark)}
+  header.solid .logo{color:var(--ink)}
+  .logo .dot{width:13px;height:13px;border-radius:50%;background:var(--signal);box-shadow:0 0 0 4px rgba(0,51,255,.28)}
+  .nav-links{display:flex;align-items:center;gap:30px;font-size:15px;font-weight:500}
+  .nav-links a{color:var(--on-dark-soft);transition:color .2s}
+  header.solid .nav-links a{color:var(--ink-soft)}
+  .nav-links a:hover{color:var(--signal)}
+  header.solid .nav-links a:hover{color:var(--signal-dim)}
+  .nav-cta{display:flex;align-items:center;gap:14px}
+  .menu-btn{display:none;background:none;border:0;cursor:pointer;color:inherit}
+
+  /* ---------- hero ---------- */
+  .hero{position:relative;background:var(--ink);color:var(--on-dark);padding:148px 0 96px;overflow:hidden}
+  .hero::before{content:"";position:absolute;inset:0;
+    background-image:linear-gradient(rgba(214,221,240,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(214,221,240,.04) 1px,transparent 1px);
+    background-size:46px 46px;mask-image:radial-gradient(120% 90% at 70% 20%,#000 30%,transparent 78%)}
+  .hero::after{content:"";position:absolute;width:620px;height:620px;right:-160px;top:-160px;border-radius:50%;
+    background:radial-gradient(circle,rgba(0,51,255,.20),transparent 65%);pointer-events:none}
+  .hero-grid{position:relative;display:grid;grid-template-columns:1.05fr .95fr;gap:54px;align-items:center}
+  .hero h1{font-size:clamp(40px,5.2vw,64px);color:#F4F6FC;margin:22px 0 0}
+  .hero h1 em{font-style:normal;color:var(--signal-bright)}
+  .hero .lede{margin-top:24px;font-size:19px;color:var(--on-dark);max-width:30em;line-height:1.55}
+  .hero .lede b{color:#EAEEFA;font-weight:600}
+  .hero-cta{display:flex;gap:14px;margin-top:34px;flex-wrap:wrap}
+  .trust{margin-top:28px;display:flex;gap:22px;flex-wrap:wrap;font-size:13.5px;color:var(--on-dark-soft)}
+  .trust span{display:inline-flex;align-items:center;gap:8px}
+  .trust .tick{width:18px;height:18px;border-radius:50%;background:rgba(0,51,255,.22);color:var(--signal-bright);display:grid;place-items:center;font-size:11px}
+
+  /* ---------- schematic ---------- */
+  .panel{
+    position:relative;background:linear-gradient(180deg,#141E4A,#0D1437);
+    border:1px solid rgba(214,221,240,.12);border-radius:var(--radius);
+    padding:20px;box-shadow:0 40px 80px -40px rgba(0,0,0,.7)}
+  .panel-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+  .panel-top .ttl{font-family:"JetBrains Mono";font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--on-dark-soft)}
+  .panel-top .live{display:inline-flex;align-items:center;gap:7px;font-family:"JetBrains Mono";font-size:11px;color:var(--signal-bright)}
+  .panel-top .live .pulse{width:7px;height:7px;border-radius:50%;background:var(--signal-bright);animation:pulse 1.8s infinite}
+  @keyframes pulse{0%,100%{opacity:1;box-shadow:0 0 0 0 rgba(0,51,255,.5)}50%{opacity:.5;box-shadow:0 0 0 6px rgba(0,51,255,0)}}
+  .schem{width:100%;height:auto;display:block}
+  .flow{stroke-dasharray:5 9;animation:flow 1.4s linear infinite}
+  @keyframes flow{to{stroke-dashoffset:-28}}
+  .panel-stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:14px}
+  .pstat{background:rgba(214,221,240,.04);border:1px solid rgba(214,221,240,.08);border-radius:10px;padding:11px 12px}
+  .pstat .n{font-family:"Bricolage Grotesque";font-weight:700;font-size:21px;color:#EAEEFA;line-height:1}
+  .pstat .n.up{color:var(--growth-soft)}
+  .pstat .k{font-family:"JetBrains Mono";font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--on-dark-soft);margin-top:6px}
+
+  /* ---------- clients ---------- */
+  .clients{padding:40px 0 12px;border-bottom:1px solid var(--line-2)}
+  .clients .lbl{text-align:center;font-family:"JetBrains Mono";font-size:11.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--ink-faint);margin-bottom:26px}
+  .marquee{overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent)}
+  .marquee-row{display:flex;gap:60px;width:max-content;animation:slide 34s linear infinite}
+  .marquee:hover .marquee-row{animation-play-state:paused}
+  @keyframes slide{to{transform:translateX(-50%)}}
+  .client{font-family:"Bricolage Grotesque";font-weight:600;font-size:21px;color:var(--ink-faint);letter-spacing:-.02em;opacity:.85;transition:color .2s,opacity .2s;white-space:nowrap}
+  .client:hover{color:var(--ink);opacity:1}
+
+  /* ---------- generic section ---------- */
+  section{padding:104px 0}
+  .sec-head{max-width:none}
+  .sec-head h2{font-size:clamp(30px,3.6vw,46px);margin-top:16px;max-width:16ex}
+  .sec-head.wide h2{max-width:22ex}
+  .sec-sub{margin-top:18px;font-size:18px;color:var(--ink-soft);max-width:54ch}
+
+  /* problem */
+  .problem{background:var(--ink);color:var(--on-dark)}
+  .problem .eyebrow{color:var(--growth-soft)}
+  .problem .eyebrow::before{background:var(--growth-soft)}
+  .problem h2{color:#F4F6FC}
+  .problem-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:56px;align-items:center;margin-top:46px}
+  .pains{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:2px}
+  .pains li{display:flex;gap:16px;align-items:flex-start;padding:17px 4px;border-bottom:1px solid rgba(214,221,240,.1);font-size:17px;color:#D6DDF0}
+  .pains li .x{flex:none;width:24px;height:24px;border-radius:7px;background:rgba(233,107,60,.14);color:var(--growth-soft);display:grid;place-items:center;font-family:"JetBrains Mono";font-size:13px;margin-top:1px}
+  .noise-card{background:linear-gradient(180deg,#141E4A,#0D1437);border:1px solid rgba(214,221,240,.1);border-radius:var(--radius);padding:26px}
+  .noise-card .cap{font-family:"JetBrains Mono";font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--on-dark-soft);margin-bottom:6px}
+  .noise-card .verdict{font-family:"Bricolage Grotesque";font-weight:600;font-size:21px;color:#EAEEFA;margin:18px 0 10px;line-height:1.2}
+  .noise-card p{font-size:15px;color:var(--on-dark-soft)}
+  .noise-card p b{color:var(--growth-soft);font-weight:600}
+
+  /* method */
+  .method .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:0;margin-top:54px;border-top:1px solid var(--line);position:relative}
+  .step{padding:34px 30px 30px;border-right:1px solid var(--line);position:relative}
+  .step:last-child{border-right:0}
+  .step .num{font-family:"JetBrains Mono";font-weight:600;font-size:13px;color:var(--signal-dim);letter-spacing:.1em}
+  .step .ico{margin:20px 0 18px}
+  .step h3{font-size:23px}
+  .step p{margin-top:12px;font-size:15.5px;color:var(--ink-soft)}
+  .step::before{content:"";position:absolute;top:-1px;left:0;width:0;height:2px;background:var(--signal);transition:width .8s var(--ease)}
+  .step.in::before{width:100%}
+  .step:nth-child(2).in::before{transition-delay:.15s}
+  .step:nth-child(3).in::before{transition-delay:.3s}
+
+  /* outcomes */
+  .outcomes{background:var(--paper-2)}
+  .out-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:50px}
+  .out{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:32px 28px;transition:transform .3s var(--ease),box-shadow .3s}
+  .out:hover{transform:translateY(-5px);box-shadow:0 24px 44px -28px rgba(11,30,27,.4)}
+  .out .metric{font-family:"Bricolage Grotesque";font-weight:700;font-size:46px;letter-spacing:-.03em;line-height:1;color:var(--signal-dim)}
+  .out.rev .metric{color:var(--growth)}
+  .out .unit{font-family:"JetBrains Mono";font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-faint);margin-top:10px}
+  .out h3{font-size:21px;margin-top:22px}
+  .out p{margin-top:10px;font-size:15px;color:var(--ink-soft)}
+
+  /* tech */
+  .tech-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:50px}
+  .tcard{border:1px solid var(--line);border-radius:var(--radius);padding:30px 28px;background:var(--card);display:flex;flex-direction:column}
+  .tcard .tag{font-family:"JetBrains Mono";font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--signal-dim);display:flex;align-items:center;gap:8px}
+  .tcard h3{font-size:21px;margin-top:14px;max-width:18ex}
+  .tcard ul{list-style:none;padding:0;margin:18px 0 0;display:flex;flex-direction:column;gap:11px}
+  .tcard ul li{display:flex;gap:10px;font-size:15px;color:var(--ink-soft)}
+  .tcard ul li::before{content:"→";color:var(--signal-dim);font-weight:600}
+  .tcard .link{margin-top:auto;padding-top:22px;font-weight:600;font-size:15px;color:var(--ink);display:inline-flex;gap:7px;align-items:center}
+  .tcard .link:hover{color:var(--signal-dim)}
+
+  /* proof */
+  .proof{background:var(--ink);color:var(--on-dark)}
+  .proof h2{color:#F4F6FC}
+  .quotes{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-top:50px}
+  .quote{background:linear-gradient(180deg,#141E4A,#0D1437);border:1px solid rgba(214,221,240,.12);border-radius:var(--radius);padding:34px}
+  .quote .mark{font-family:"Bricolage Grotesque";font-size:54px;line-height:.5;color:var(--signal-bright);height:24px}
+  .quote p{font-size:17.5px;color:#E5E9F6;line-height:1.55;margin:18px 0 24px}
+  .quote .who{display:flex;align-items:center;gap:13px;border-top:1px solid rgba(214,221,240,.12);padding-top:20px}
+  .quote .who .av{width:44px;height:44px;border-radius:50%;background:rgba(0,51,255,.20);color:var(--signal-bright);display:grid;place-items:center;font-family:"Bricolage Grotesque";font-weight:700;font-size:16px}
+  .quote .who .nm{font-weight:600;color:#EAEEFA;font-size:15.5px}
+  .quote .who .rl{font-size:13px;color:var(--on-dark-soft)}
+
+  /* faq */
+  .faq-grid{display:grid;grid-template-columns:.8fr 1.2fr;gap:54px;align-items:start;margin-top:30px}
+  .faq-list{border-top:1px solid var(--line)}
+  .qa{border-bottom:1px solid var(--line)}
+  .qa summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:18px;padding:24px 2px;font-family:"Bricolage Grotesque";font-weight:600;font-size:19px;color:var(--ink)}
+  .qa summary::-webkit-details-marker{display:none}
+  .qa summary .sgn{flex:none;width:26px;height:26px;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center;transition:transform .3s,background .3s,color .3s,border-color .3s;color:var(--signal-dim)}
+  .qa[open] summary .sgn{transform:rotate(45deg);background:var(--signal);color:#ffffff;border-color:var(--signal)}
+  .qa .ans{padding:0 2px 26px;color:var(--ink-soft);font-size:16px;max-width:60ch}
+  .qa .ans ul{margin:12px 0 0;padding-left:18px}
+  .qa .ans li{margin:6px 0}
+
+  /* final cta */
+  .final{background:var(--ink);color:var(--on-dark);position:relative;overflow:hidden}
+  .final::after{content:"";position:absolute;width:680px;height:680px;left:-200px;bottom:-300px;border-radius:50%;background:radial-gradient(circle,rgba(0,51,255,.16),transparent 65%)}
+  .final-grid{position:relative;display:grid;grid-template-columns:1.05fr .95fr;gap:54px;align-items:center}
+  .final h2{font-size:clamp(32px,4vw,52px);color:#F4F6FC;max-width:16ex}
+  .final .lede{margin-top:20px;font-size:18px;color:var(--on-dark);max-width:42ch}
+  .booking{background:var(--card);color:var(--ink);border-radius:var(--radius);padding:30px}
+  .booking .bk-top{display:flex;align-items:center;gap:14px}
+  .booking .bk-top .av{width:52px;height:52px;border-radius:50%;background:var(--ink);color:var(--signal-bright);display:grid;place-items:center;font-family:"Bricolage Grotesque";font-weight:700;font-size:19px}
+  .booking .bk-top .nm{font-weight:700;font-size:17px}
+  .booking .bk-top .rl{font-family:"JetBrains Mono";font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--signal-dim)}
+  .booking h3{font-size:21px;margin:22px 0 8px}
+  .booking .bk-sub{font-size:15px;color:var(--ink-soft)}
+  .booking .bk-list{list-style:none;padding:0;margin:20px 0 24px;display:flex;flex-direction:column;gap:12px}
+  .booking .bk-list li{display:flex;gap:11px;font-size:15px;align-items:center}
+  .booking .bk-list .tick{flex:none;width:20px;height:20px;border-radius:50%;background:rgba(0,51,255,.15);color:var(--signal-dim);display:grid;place-items:center;font-size:11px}
+  .booking .btn-primary{width:100%;justify-content:center}
+
+  /* footer */
+  footer{background:var(--ink);color:var(--on-dark-soft);border-top:1px solid rgba(214,221,240,.1);padding:64px 0 40px}
+  .foot-grid{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:36px}
+  .foot-grid .logo{color:var(--on-dark);margin-bottom:14px}
+  .foot-brand p{font-size:14.5px;max-width:32ch;line-height:1.6}
+  .foot-col h4{font-family:"JetBrains Mono";font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--on-dark);font-weight:600;margin:0 0 16px}
+  .foot-col a{display:block;font-size:14.5px;color:var(--on-dark-soft);padding:6px 0;transition:color .2s}
+  .foot-col a:hover{color:var(--signal)}
+  .foot-bottom{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:14px;margin-top:48px;padding-top:24px;border-top:1px solid rgba(214,221,240,.1);font-size:13px}
+
+  /* reveal */
+  .reveal{opacity:0;transform:translateY(26px);transition:opacity .7s var(--ease),transform .7s var(--ease)}
+  .reveal.in{opacity:1;transform:none}
+
+  /* responsive */
+  @media(max-width:980px){
+    .hero-grid,.problem-grid,.final-grid,.faq-grid{grid-template-columns:1fr}
+    .hero{padding-top:128px}
+    .hero .panel{order:2}
+    .quotes,.out-grid,.tech-grid,.method .steps{grid-template-columns:1fr}
+    .step{border-right:0;border-bottom:1px solid var(--line)}
+    .foot-grid{grid-template-columns:1fr 1fr}
+    .nav-links{display:none}
+  }
+  @media(max-width:560px){
+    body{font-size:16px}
+    .wrap{padding:0 20px}
+    section{padding:74px 0}
+    .nav-cta .btn-ghost{display:none}
+    .foot-grid{grid-template-columns:1fr}
+    .panel-stats{grid-template-columns:1fr 1fr}
+    .hero-cta .btn{flex:1;justify-content:center}
+  }
+  @media(prefers-reduced-motion:reduce){
+    *{animation:none!important;transition:none!important}
+    .reveal{opacity:1;transform:none}
+  }
+  :focus-visible{outline:2px solid var(--signal);outline-offset:3px;border-radius:4px}
+</style>
+</head>
+<body>
+
+<header id="hdr">
+  <div class="wrap nav">
+    <a href="#" class="logo"><span class="dot"></span>biatic</a>
+    <nav class="nav-links">
+      <a href="#problema">Por qué Biatic</a>
+      <a href="#metodo">Cómo trabajamos</a>
+      <a href="#tecnologia">Tecnología</a>
+      <a href="#casos">Casos</a>
+      <a href="#faq">FAQ</a>
+    </nav>
+    <div class="nav-cta">
+      <a href="#contacto" class="btn btn-ghost on-dark" id="navGhost">Agenda una llamada</a>
+      <a href="#contacto" class="btn btn-primary">Auditoría gratuita <span class="arw">→</span></a>
+    </div>
+  </div>
+</header>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="wrap hero-grid">
+    <div>
+      <span class="eyebrow on-dark">Revenue Operations · HubSpot Partner</span>
+      <h1>Alineamos ventas, marketing y operaciones en <em>un solo sistema.</em></h1>
+      <p class="lede">Diseñamos e implementamos sistemas RevOps con <b>HubSpot, Odoo e IA</b> para que tu empresa crezca con control. <b>Crecer deja de depender de la suerte</b> y pasa a ser predecible.</p>
+      <div class="hero-cta">
+        <a href="#contacto" class="btn btn-primary">Solicita tu auditoría de procesos <span class="arw">→</span></a>
+        <a href="#metodo" class="btn btn-ghost on-dark">Ver cómo trabajamos</a>
+      </div>
+      <div class="trust">
+        <span><span class="tick">✓</span> Sin coste ni compromiso</span>
+        <span><span class="tick">✓</span> Respuesta en menos de 24 h</span>
+        <span><span class="tick">✓</span> Consultor certificado HubSpot</span>
+      </div>
+    </div>
+
+    <!-- SIGNATURE: live RevOps schematic -->
+    <div class="panel reveal">
+      <div class="panel-top">
+        <span class="ttl">Sistema RevOps · Biatic</span>
+        <span class="live"><span class="pulse"></span>activo</span>
+      </div>
+      <svg class="schem" viewBox="0 0 420 300" role="img" aria-label="Esquema del sistema RevOps: marketing, ventas, operaciones y atención al cliente conectados a un núcleo común que genera revenue predecible.">
+        <defs>
+          <linearGradient id="hub" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#5e7bff"/><stop offset="1" stop-color="#0033ff"/>
+          </linearGradient>
+        </defs>
+        <!-- connections -->
+        <g fill="none" stroke="rgba(214,221,240,.16)" stroke-width="1.5">
+          <path d="M92 60 C 150 60, 168 130, 210 150"/>
+          <path d="M92 240 C 150 240, 168 170, 210 150"/>
+          <path d="M92 110 C 150 110, 170 140, 210 150"/>
+          <path d="M92 190 C 150 190, 170 160, 210 150"/>
+          <path d="M230 150 C 280 150, 300 150, 340 150"/>
+        </g>
+        <!-- animated signal -->
+        <g fill="none" stroke="#5e7bff" stroke-width="1.8" stroke-linecap="round">
+          <path class="flow" d="M92 60 C 150 60, 168 130, 210 150"/>
+          <path class="flow" style="animation-delay:.35s" d="M92 110 C 150 110, 170 140, 210 150"/>
+          <path class="flow" style="animation-delay:.7s" d="M92 190 C 150 190, 170 160, 210 150"/>
+          <path class="flow" style="animation-delay:1s" d="M92 240 C 150 240, 168 170, 210 150"/>
+          <path class="flow" style="stroke:#E96B3C;animation-delay:.5s" d="M230 150 C 280 150, 300 150, 340 150"/>
+        </g>
+        <!-- source nodes -->
+        <g font-family="JetBrains Mono" font-size="9" fill="#8A93B8" text-anchor="middle">
+          <g><circle cx="68" cy="60" r="9" fill="#101A45" stroke="rgba(214,221,240,.3)"/><text x="68" y="44">Marketing</text></g>
+          <g><circle cx="68" cy="110" r="9" fill="#101A45" stroke="rgba(214,221,240,.3)"/><text x="60" y="98" text-anchor="end">Ventas</text></g>
+          <g><circle cx="68" cy="190" r="9" fill="#101A45" stroke="rgba(214,221,240,.3)"/><text x="60" y="178" text-anchor="end">Operaciones</text></g>
+          <g><circle cx="68" cy="240" r="9" fill="#101A45" stroke="rgba(214,221,240,.3)"/><text x="68" y="262">Atención</text></g>
+        </g>
+        <!-- hub -->
+        <circle cx="210" cy="150" r="26" fill="url(#hub)"/>
+        <circle cx="210" cy="150" r="26" fill="none" stroke="rgba(0,51,255,.35)" stroke-width="8"/>
+        <text x="210" y="146" text-anchor="middle" font-family="JetBrains Mono" font-size="8.5" fill="#ffffff" font-weight="600">CRM</text>
+        <text x="210" y="158" text-anchor="middle" font-family="JetBrains Mono" font-size="8.5" fill="#ffffff" font-weight="600">único</text>
+        <!-- revenue output -->
+        <g>
+          <circle cx="360" cy="150" r="20" fill="#101A45" stroke="#E96B3C" stroke-width="1.5"/>
+          <text x="360" y="148" text-anchor="middle" font-family="Bricolage Grotesque" font-size="13" fill="#F0916B" font-weight="700">↗</text>
+          <text x="360" y="190" text-anchor="middle" font-family="JetBrains Mono" font-size="9" fill="#F0916B">Revenue</text>
+        </g>
+      </svg>
+      <div class="panel-stats">
+        <div class="pstat"><div class="n">−30%</div><div class="k">Coste GTM</div></div>
+        <div class="pstat"><div class="n">15 h</div><div class="k">Ahorro / sem.</div></div>
+        <div class="pstat"><div class="n up">+127%</div><div class="k">ROI 360°</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CLIENTS -->
+<div class="clients">
+  <div class="wrap">
+    <p class="lbl">Empresas en crecimiento que ya operan con sistema</p>
+    <div class="marquee">
+      <div class="marquee-row">
+        <span class="client">Mundiplan</span><span class="client">Apolo Energies</span><span class="client">Synergym</span><span class="client">Jaippy</span><span class="client">RC Deportivo</span><span class="client">Teamergy</span><span class="client">Proex Drinks</span><span class="client">RG Iberia</span>
+        <span class="client">Mundiplan</span><span class="client">Apolo Energies</span><span class="client">Synergym</span><span class="client">Jaippy</span><span class="client">RC Deportivo</span><span class="client">Teamergy</span><span class="client">Proex Drinks</span><span class="client">RG Iberia</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- PROBLEM -->
+<section class="problem" id="problema">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="eyebrow">El diagnóstico</span>
+      <h2>Vendes, pero tu sistema te frena.</h2>
+    </div>
+    <div class="problem-grid">
+      <ul class="pains reveal">
+        <li><span class="x">01</span> Marketing genera leads que ventas no llega a aprovechar.</li>
+        <li><span class="x">02</span> Ventas trabaja sin visibilidad ni prioridades claras.</li>
+        <li><span class="x">03</span> Operaciones apaga fuegos en lugar de escalar procesos.</li>
+        <li><span class="x">04</span> El CRM, en realidad, es un Excel que sale caro.</li>
+        <li><span class="x">05</span> Los datos existen, pero hay que cogerlos con pinzas.</li>
+      </ul>
+      <div class="noise-card reveal">
+        <div class="cap">Estado actual · sin sistema</div>
+        <svg viewBox="0 0 280 120" width="100%" role="img" aria-label="Equipos desconectados trabajando en silos.">
+          <g fill="none" stroke="rgba(233,107,60,.5)" stroke-width="1.3" stroke-dasharray="3 4">
+            <path d="M30 30 C 90 10, 120 90, 60 100"/>
+            <path d="M70 80 C 140 60, 90 20, 200 40"/>
+            <path d="M150 95 C 200 70, 130 30, 240 25"/>
+            <path d="M40 60 C 120 110, 220 90, 250 95"/>
+          </g>
+          <g fill="#101A45" stroke="rgba(233,107,60,.6)">
+            <circle cx="30" cy="30" r="6"/><circle cx="60" cy="100" r="6"/><circle cx="200" cy="40" r="6"/>
+            <circle cx="240" cy="25" r="6"/><circle cx="250" cy="95" r="6"/><circle cx="120" cy="60" r="6"/>
+          </g>
+        </svg>
+        <div class="verdict">Escalar a base de esfuerzo y suerte.</div>
+        <p>Más ruido interno, más reuniones y un crecimiento <b>imposible de predecir o replicar</b>. En Biatic no creemos en la suerte.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- METHOD -->
+<section class="method" id="metodo">
+  <div class="wrap">
+    <div class="sec-head wide reveal">
+      <span class="eyebrow">Cómo trabajamos</span>
+      <h2>Primero el negocio. Después la tecnología.</h2>
+      <p class="sec-sub">No somos una agencia de herramientas: somos una consultora de negocio. Diseñamos un sistema que conecta personas, procesos y tecnología antes de implementar nada.</p>
+    </div>
+    <div class="steps">
+      <div class="step reveal">
+        <div class="num">FASE 01</div>
+        <div class="ico"><svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="#0029cc" stroke-width="1.6"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg></div>
+        <h3>Analizamos</h3>
+        <p>Entendemos a fondo tus procesos reales de marketing, ventas y operaciones, tal y como funcionan hoy.</p>
+      </div>
+      <div class="step reveal">
+        <div class="num">FASE 02</div>
+        <div class="ico"><svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="#0029cc" stroke-width="1.6"><path d="M3 12h4l3 8 4-16 3 8h4"/></svg></div>
+        <h3>Detectamos</h3>
+        <p>Localizamos cuellos de botella, tareas repetitivas y pérdidas de información: los puntos exactos a optimizar.</p>
+      </div>
+      <div class="step reveal">
+        <div class="num">FASE 03</div>
+        <div class="ico"><svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="#0029cc" stroke-width="1.6"><path d="M5 12l4 4 10-10"/><path d="M3 18h6"/></svg></div>
+        <h3>Implementamos</h3>
+        <p>Aplicamos IA, HubSpot y Odoo de forma personalizada para ahorrar tiempo, reducir costes y escalar resultados.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- OUTCOMES -->
+<section class="outcomes" id="resultados">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="eyebrow">El objetivo</span>
+      <h2>Resultados que se miden, no que se prometen.</h2>
+    </div>
+    <div class="out-grid">
+      <div class="out reveal">
+        <div class="metric">15 h</div>
+        <div class="unit">ahorradas por semana</div>
+        <h3>Ahorrar tiempo</h3>
+        <p>Liberamos a tu equipo de tareas sin valor para que invierta su tiempo en lo que genera ingresos.</p>
+      </div>
+      <div class="out reveal">
+        <div class="metric">−30%</div>
+        <div class="unit">en gastos GTM</div>
+        <h3>Reducir costes</h3>
+        <p>Optimizamos procesos y eliminamos ineficiencias para que cada recurso trabaje con más rentabilidad.</p>
+      </div>
+      <div class="out rev reveal">
+        <div class="metric">+127%</div>
+        <div class="unit">ROI · caso RC Deportivo</div>
+        <h3>Aumentar ingresos</h3>
+        <p>Convertimos más oportunidades en resultados y hacemos que el crecimiento sea predecible y sostenible.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TECH -->
+<section id="tecnologia">
+  <div class="wrap">
+    <div class="sec-head wide reveal">
+      <span class="eyebrow">Tecnología con criterio</span>
+      <h2>Usamos herramientas cuando encajan en el sistema.</h2>
+      <p class="sec-sub">Nada de stacks estándar ni soluciones milagro. Estas son las tres palancas con las que diseñamos sistemas que funcionan.</p>
+    </div>
+    <div class="tech-grid">
+      <div class="tcard reveal">
+        <span class="tag"><span class="dot" style="width:7px;height:7px;border-radius:50%;background:var(--signal);display:inline-block"></span>Inteligencia artificial</span>
+        <h3>IA aplicada a procesos de negocio</h3>
+        <ul>
+          <li>Prioriza leads con mayor probabilidad de cierre</li>
+          <li>Automatiza tareas repetitivas sin valor</li>
+          <li>Analiza conversaciones y detecta patrones</li>
+          <li>Mejora la previsión y visibilidad del pipeline</li>
+        </ul>
+        <a class="link" href="#contacto">Consultoría de IA →</a>
+      </div>
+      <div class="tcard reveal">
+        <span class="tag"><span class="dot" style="width:7px;height:7px;border-radius:50%;background:var(--signal);display:inline-block"></span>HubSpot · Núcleo</span>
+        <h3>HubSpot como núcleo de ventas y marketing</h3>
+        <ul>
+          <li>CRM real, no un Excel caro</li>
+          <li>Fuente única de datos del ciclo de ingresos</li>
+          <li>Automatización comercial y de marketing</li>
+          <li>Visibilidad y decisiones para dirección</li>
+        </ul>
+        <a class="link" href="#contacto">Onboarding de HubSpot →</a>
+      </div>
+      <div class="tcard reveal">
+        <span class="tag"><span class="dot" style="width:7px;height:7px;border-radius:50%;background:var(--signal);display:inline-block"></span>Odoo · Backoffice</span>
+        <h3>Odoo para control operativo</h3>
+        <ul>
+          <li>Facturación y backoffice</li>
+          <li>Operaciones internas ordenadas</li>
+          <li>Integración con el sistema comercial</li>
+          <li>Evita silos entre ventas y operaciones</li>
+        </ul>
+        <a class="link" href="#contacto">Integrar herramientas →</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PROOF -->
+<section class="proof" id="casos">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="eyebrow">Resultados reales</span>
+      <h2>Lo que dicen quienes ya operan con sistema.</h2>
+    </div>
+    <div class="quotes">
+      <div class="quote reveal">
+        <div class="mark">“</div>
+        <p>Simplificaron nuestros flujos y automatizaron procesos críticos. Hoy tenemos una visión 360° de las ventas que antes no creíamos posible.</p>
+        <div class="who"><span class="av">AV</span><div><div class="nm">Alejandro Vidal</div><div class="rl">Head of Commercial & Sponsorships · RC Deportivo</div></div></div>
+      </div>
+      <div class="quote reveal">
+        <div class="mark">“</div>
+        <p>Biatic superó nuestras expectativas. Su conocimiento técnico y el acompañamiento posterior marcaron la diferencia. Serán nuestra primera opción.</p>
+        <div class="who"><span class="av">AV</span><div><div class="nm">Alejandro Viano</div><div class="rl">Brand Manager · Synergym</div></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section id="faq">
+  <div class="wrap">
+    <div class="faq-grid">
+      <div class="sec-head reveal">
+        <span class="eyebrow">Preguntas frecuentes</span>
+        <h2>Lo que sueles querer saber.</h2>
+        <p class="sec-sub">¿No ves tu duda? Te respondemos en la llamada, sin compromiso.</p>
+      </div>
+      <div class="faq-list reveal">
+        <details class="qa" open>
+          <summary>¿Qué es RevOps? <span class="sgn">+</span></summary>
+          <div class="ans">Revenue Operations conecta marketing, ventas, operaciones y atención bajo un mismo sistema de procesos, datos y métricas. En lugar de que cada equipo vaya por su lado, diseñamos un sistema común para:
+            <ul><li>Tener visibilidad real del pipeline y los ingresos</li><li>Reducir fricciones entre equipos</li><li>Decidir con datos fiables</li><li>Escalar el crecimiento de forma predecible</li></ul>
+          </div>
+        </details>
+        <details class="qa">
+          <summary>¿Esto es solo para empresas grandes? <span class="sgn">+</span></summary>
+          <div class="ans">No. Trabajamos con empresas B2B en crecimiento que necesitan orden para escalar, desde equipos de 10–15 personas hasta organizaciones consolidadas. El requisito no es el tamaño: es la complejidad operativa y la ambición de crecer mejor.</div>
+        </details>
+        <details class="qa">
+          <summary>¿Implantáis herramientas o solo asesoráis? <span class="sgn">+</span></summary>
+          <div class="ans">Ambas, con mentalidad de consultoría de negocio. Primero entendemos tus procesos, después diseñamos el sistema que los optimiza y solo entonces implementamos herramientas, IA y automatizaciones. Implantar tecnología sin diseño previo genera más problemas que soluciones.</div>
+        </details>
+        <details class="qa">
+          <summary>Ya tenemos HubSpot y/o Odoo, ¿tiene sentido? <span class="sgn">+</span></summary>
+          <div class="ans">Sí, es uno de los escenarios más habituales. Muchas empresas tienen herramientas potentes mal aprovechadas o mal conectadas. Solemos ordenar, integrar y rediseñar lo que ya existe, más que cambiarlo todo, aunque también arrancamos proyectos desde cero.</div>
+        </details>
+        <details class="qa">
+          <summary>¿Cuánto tarda en verse el impacto? <span class="sgn">+</span></summary>
+          <div class="ans">El diagnóstico aporta claridad en las primeras semanas, las primeras automatizaciones generan ahorro de tiempo rápido y los cambios estructurales se consolidan en semanas o pocos meses. No hablamos de proyectos a dos años: hablamos de mejoras progresivas con impacto temprano.</div>
+        </details>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FINAL CTA -->
+<section class="final" id="contacto">
+  <div class="wrap final-grid">
+    <div class="reveal">
+      <span class="eyebrow on-dark">¿Hablamos?</span>
+      <h2>Deja de improvisar el crecimiento.</h2>
+      <p class="lede">Empieza por entender qué está pasando en tus procesos. Una llamada para analizar tu negocio y ver cómo podemos ayudarte. Sin coste ni compromiso.</p>
+    </div>
+    <div class="booking reveal">
+      <div class="bk-top">
+        <span class="av">C</span>
+        <div><div class="nm">Carlos</div><div class="rl">HubSpot Partner Certified</div></div>
+      </div>
+      <h3>Agenda una llamada con Carlos</h3>
+      <p class="bk-sub">Analizamos tu negocio y te decimos, con criterio, dónde está el cuello de botella.</p>
+      <ul class="bk-list">
+        <li><span class="tick">✓</span> Sin coste ni compromiso</li>
+        <li><span class="tick">✓</span> Respuesta en menos de 24 h</li>
+        <li><span class="tick">✓</span> Consultor certificado HubSpot</li>
+      </ul>
+      <a href="#" class="btn btn-primary">Solicita tu auditoría de procesos <span class="arw">→</span></a>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="wrap">
+    <div class="foot-grid">
+      <div class="foot-brand">
+        <a href="#" class="logo"><span class="dot"></span>biatic</a>
+        <p>Consultoría RevOps para empresas B2B. Alineamos ventas, marketing y operaciones con HubSpot, Odoo e IA para que crecer sea predecible.</p>
+      </div>
+      <div class="foot-col">
+        <h4>Empresa</h4>
+        <a href="#">Quiénes somos</a>
+        <a href="#casos">Casos de éxito</a>
+        <a href="#contacto">Contacto</a>
+      </div>
+      <div class="foot-col">
+        <h4>HubSpot</h4>
+        <a href="#">Agencia certificada</a>
+        <a href="#">Onboarding HubSpot</a>
+      </div>
+      <div class="foot-col">
+        <h4>Servicios RevOps</h4>
+        <a href="#">Auditoría de procesos</a>
+        <a href="#">Aplicación de IA</a>
+        <a href="#">Integraciones</a>
+        <a href="#">Proyectos a medida</a>
+      </div>
+    </div>
+    <div class="foot-bottom">
+      <span>© 2026 Biatic. Todos los derechos reservados.</span>
+      <span class="mono" style="color:var(--signal-bright)">crecer ≠ suerte</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+  // header solid on scroll
+  const hdr=document.getElementById('hdr');
+  const onScroll=()=>hdr.classList.toggle('solid',window.scrollY>40);
+  onScroll();addEventListener('scroll',onScroll,{passive:true});
+
+  // reveal on view
+  const io=new IntersectionObserver((es)=>{
+    es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);}});
+  },{threshold:.16,rootMargin:'0px 0px -8% 0px'});
+  document.querySelectorAll('.reveal,.step').forEach(el=>io.observe(el));
+
+  // accordion: single-open behaviour
+  const all=document.querySelectorAll('.qa');
+  all.forEach(d=>d.addEventListener('toggle',()=>{
+    if(d.open) all.forEach(o=>{if(o!==d)o.open=false;});
+  }));
+</script>
+</body>
+</html>
